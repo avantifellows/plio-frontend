@@ -359,6 +359,24 @@ describe("Plio.vue", () => {
             expect(wrapper.vm.numSkipped).toBe(0);
           });
 
+          it("keeps skipped MCQ answer as null instead of NaN when session data is loaded", async () => {
+            mockAxios.reset();
+            await mountWrapper({ loadPlio: true });
+
+            const sessionWithSkippedMcq = clonedeep(global.dummySession);
+            const mcqIndex = sessionWithSkippedMcq.data.session_answers.findIndex(
+              (_, idx) => wrapper.vm.isItemMCQ(idx)
+            );
+
+            sessionWithSkippedMcq.data.session_answers[mcqIndex].answer = null;
+
+            mockAxios.mockResponse(sessionWithSkippedMcq, mockAxios.queue()[0]);
+            await flushPromises();
+
+            expect(wrapper.vm.itemResponses[mcqIndex].answer).toBeNull();
+            expect(Number.isNaN(wrapper.vm.itemResponses[mcqIndex].answer)).toBe(false);
+          });
+
           describe("event updates", () => {
             let watchingEventDBId = 1;
 

@@ -1105,11 +1105,17 @@ export default {
             itemResponse[key.replace("_id", "")] = sessionAnswer[key];
           }
           // for mcq items, convert answers to integer
-          if (this.isItemMCQ(itemIndex)) {
-            itemResponse.answer = parseInt(itemResponse.answer);
+          if (
+            this.isItemMCQ(itemIndex) &&
+            itemResponse.answer !== null &&
+            itemResponse.answer !== undefined &&
+            itemResponse.answer !== ""
+          ) {
+            itemResponse.answer = parseInt(itemResponse.answer, 10);
           }
           this.itemResponses.push(itemResponse);
         });
+
         if (!this.isSkipEnabled) {
           // set the last answered item index
           for (let [itemIndex, itemResponse] of this.itemResponses.entries()) {
