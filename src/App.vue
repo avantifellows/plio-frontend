@@ -267,6 +267,7 @@ import SharePlioDialog from "@/components/App/SharePlioDialog.vue";
 import EmbedPlioDialog from "@/components/App/EmbedPlioDialog.vue";
 import ListSingleSelector from "@/components/UI/Selectors/ListSingleSelector.vue";
 import PlioAPIService from "@/services/API/Plio.js";
+import { createNewPlioWithContext } from "@/services/Functional/createPlio";
 import Settings from "@/components/App/Settings.vue";
 import DialogBox from "@/components/UI/Alert/DialogBox";
 import GenericUtilities from "@/services/Functional/Utilities/Generic.js";
@@ -759,47 +760,7 @@ export default {
      * creates a new draft plio and redirects the user to the editor
      */
     async createNewPlio() {
-      this.$Progress.start();
-      this.$mixpanel.track("Click Create");
-      this.$mixpanel.people.set_once({
-        "First Plio Created": new Date().toISOString(),
-      });
-      this.$mixpanel.people.set({
-        "Last Plio Created": new Date().toISOString(),
-      });
-      this.$mixpanel.people.increment("Total Plios Created");
-
-      let isUserInWorkspace = this.user.organizations.some((organization) => {
-        // no need to redirect if the user belongs to the workspace
-        // or the user is in the personal workspace
-        return (
-          organization.shortcode == this.activeWorkspace || this.activeWorkspace == ""
-        );
-      });
-      if (!isUserInWorkspace) this.unsetActiveWorkspace();
-      let createPlioResponse = await PlioAPIService.createPlio();
-      this.$Progress.finish();
-      if (createPlioResponse.status == 201) {
-        // once the plio is created, update its settings as well
-        let plioUuid = createPlioResponse.data.uuid;
-        let newPlioSettings = this.isPersonalWorkspace
-          ? this.userSettings.get("player")
-          : this.activeWorkspaceSettings.get("player");
-        let updatePlioSettingsResponse = await PlioAPIService.updatePlioSettings(
-          plioUuid,
-          new Map(
-            Object.entries({
-              player: newPlioSettings,
-            })
-          )
-        );
-        if (updatePlioSettingsResponse.status == 200) {
-          this.$router.push({
-            name: "Editor",
-            params: { plioId: plioUuid, workspace: this.activeWorkspace },
-          });
-        }
-      } else this.toast.error(this.$t("toast.error.create_plio"));
+      await createNewPlioWithContext(this);
     },
     /** logs out the user */
     logoutUser() {
