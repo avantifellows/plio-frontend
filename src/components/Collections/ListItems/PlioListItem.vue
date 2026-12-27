@@ -212,7 +212,7 @@ export default {
         {
           value: "delete",
           label: this.$t("home.table.plio_list_item.buttons.delete"),
-          icon: "delete2.svg",
+          icon: "delete.svg",
         },
       ];
 
